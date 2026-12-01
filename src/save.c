@@ -2249,6 +2249,8 @@ int plot_raw_custom_data(int sweep_idx, int first, int last, const char *expr, c
   ntok_ptr = ntok_copy;
   dbg(1, ("plot_raw_custom_data(): expr=%s, first=%d, last=%d\n", expr, first, last));
   while( (n = my_strtok_r(ntok_ptr, " \t\n", "", 0, &ntok_save)) ) {
+    char *func = strstr(n, "()");
+    if(func && func[2] != '\0') func = NULL; /* n is a function, like "log()" */
     if(stackptr1 >= STACKMAX -2) {
       info("stack overflow in graph expression parsing. Interrupted\n");
       my_free(_ALLOC_ID_, &ntok_copy);
@@ -2256,7 +2258,13 @@ int plot_raw_custom_data(int sweep_idx, int first, int last, const char *expr, c
     }
     ntok_ptr = NULL;
     dbg(1, ("  plot_raw_custom_data(): n = %s\n", n));
-    if(!strcmp(n, "+")) stack1[stackptr1++].i = PLUS;
+
+
+    if( (strtod(n, &endptr), endptr) > n) { /* NUMBER */
+      stack1[stackptr1].i = NUMBER;
+      stack1[stackptr1++].d = atof_spice(n);
+    }
+    else if(!strcmp(n, "+")) stack1[stackptr1++].i = PLUS;
     else if(!strcmp(n, "==")) stack1[stackptr1++].i = EQ;
     else if(!strcmp(n, "!=")) stack1[stackptr1++].i = NE;
     else if(!strcmp(n, ">")) stack1[stackptr1++].i = GT;
@@ -2268,82 +2276,82 @@ int plot_raw_custom_data(int sweep_idx, int first, int last, const char *expr, c
     else if(!strcmp(n, "/")) stack1[stackptr1++].i = DIVIS;
     else if(!strcmp(n, "**")) stack1[stackptr1++].i = POW;
     else if(!strcmp(n, "?")) stack1[stackptr1++].i = COND; /* conditional expression */
-    else if(!strcmp(n, "atan()")) stack1[stackptr1++].i = ATAN;
-    else if(!strcmp(n, "cph()")) stack1[stackptr1++].i = CPH;
-    else if(!strcmp(n, "asin()")) stack1[stackptr1++].i = ASIN;
-    else if(!strcmp(n, "acos()")) stack1[stackptr1++].i = ACOS;
-    else if(!strcmp(n, "tan()")) stack1[stackptr1++].i = TAN;
-    else if(!strcmp(n, "sin()")) stack1[stackptr1++].i = SIN;
-    else if(!strcmp(n, "cos()")) stack1[stackptr1++].i = COS;
-    else if(!strcmp(n, "abs()")) stack1[stackptr1++].i = ABS;
-    else if(!strcmp(n, "sgn()")) stack1[stackptr1++].i = SGN;
-    else if(!strcmp(n, "sqrt()")) stack1[stackptr1++].i = SQRT;
-    else if(!strcmp(n, "tanh()")) stack1[stackptr1++].i = TANH;
-    else if(!strcmp(n, "cosh()")) stack1[stackptr1++].i = COSH;
-    else if(!strcmp(n, "sinh()")) stack1[stackptr1++].i = SINH;
-    else if(!strcmp(n, "atanh()")) stack1[stackptr1++].i = ATANH;
-    else if(!strcmp(n, "acosh()")) stack1[stackptr1++].i = ACOSH;
-    else if(!strcmp(n, "asinh()")) stack1[stackptr1++].i = ASINH;
-    else if(!strcmp(n, "exp()")) stack1[stackptr1++].i = EXP;
-    else if(!strcmp(n, "ln()")) stack1[stackptr1++].i = LN;
-    else if(!strcmp(n, "log10()")) stack1[stackptr1++].i = LOG10;
-    else if(!strcmp(n, "integ()")) {
-      if(first > 0) first--;
-      stack1[stackptr1++].i = INTEG;
-    }
-    else if(!strcmp(n, "avg()")) stack1[stackptr1++].i = AVG;
-    else if(!strcmp(n, "ravg()")) stack1[stackptr1++].i = RAVG;
-    else if(!strcmp(n, "max()")) stack1[stackptr1++].i = MAX;
-    else if(!strcmp(n, "min()")) stack1[stackptr1++].i = MIN;
-    else if(!strcmp(n, "im()")) stack1[stackptr1++].i = IMAG;
-    else if(!strcmp(n, "re()")) stack1[stackptr1++].i = REAL;
-    else if(!strcmp(n, "pi()")) stack1[stackptr1++].i = PI;
-    else if(!strcmp(n, "k()")) stack1[stackptr1++].i = K; /* Boltzman constant */
-    else if(!strcmp(n, "e()")) stack1[stackptr1++].i = E; 
-    else if(!strcmp(n, "q()")) stack1[stackptr1++].i = Q; /* electron charge */
-    else if(!strcmp(n, "del()")) {
-      int d, t = 0, p = 0;
-      /* set 'first' to beginning of dataset containing 'first' */
-      for(d = 0; d < xctx->raw->datasets; d++) {
-        t += xctx->raw->npoints[d];
-        if(t > first) break;
-        p = t;
+
+    else if(func) { 
+      if(!strcmp(n, "atan()")) stack1[stackptr1++].i = ATAN;
+      else if(!strcmp(n, "cph()")) stack1[stackptr1++].i = CPH;
+      else if(!strcmp(n, "asin()")) stack1[stackptr1++].i = ASIN;
+      else if(!strcmp(n, "acos()")) stack1[stackptr1++].i = ACOS;
+      else if(!strcmp(n, "tan()")) stack1[stackptr1++].i = TAN;
+      else if(!strcmp(n, "sin()")) stack1[stackptr1++].i = SIN;
+      else if(!strcmp(n, "cos()")) stack1[stackptr1++].i = COS;
+      else if(!strcmp(n, "abs()")) stack1[stackptr1++].i = ABS;
+      else if(!strcmp(n, "sgn()")) stack1[stackptr1++].i = SGN;
+      else if(!strcmp(n, "sqrt()")) stack1[stackptr1++].i = SQRT;
+      else if(!strcmp(n, "tanh()")) stack1[stackptr1++].i = TANH;
+      else if(!strcmp(n, "cosh()")) stack1[stackptr1++].i = COSH;
+      else if(!strcmp(n, "sinh()")) stack1[stackptr1++].i = SINH;
+      else if(!strcmp(n, "atanh()")) stack1[stackptr1++].i = ATANH;
+      else if(!strcmp(n, "acosh()")) stack1[stackptr1++].i = ACOSH;
+      else if(!strcmp(n, "asinh()")) stack1[stackptr1++].i = ASINH;
+      else if(!strcmp(n, "exp()")) stack1[stackptr1++].i = EXP;
+      else if(!strcmp(n, "ln()")) stack1[stackptr1++].i = LN;
+      else if(!strcmp(n, "log10()")) stack1[stackptr1++].i = LOG10;
+      else if(!strcmp(n, "integ()")) {
+        if(first > 0) first--;
+        stack1[stackptr1++].i = INTEG;
       }
-      first = p;
-      stack1[stackptr1++].i = DEL;
+      else if(!strcmp(n, "avg()")) stack1[stackptr1++].i = AVG;
+      else if(!strcmp(n, "ravg()")) stack1[stackptr1++].i = RAVG;
+      else if(!strcmp(n, "max()")) stack1[stackptr1++].i = MAX;
+      else if(!strcmp(n, "min()")) stack1[stackptr1++].i = MIN;
+      else if(!strcmp(n, "im()")) stack1[stackptr1++].i = IMAG;
+      else if(!strcmp(n, "re()")) stack1[stackptr1++].i = REAL;
+      else if(!strcmp(n, "pi()")) stack1[stackptr1++].i = PI;
+      else if(!strcmp(n, "k()")) stack1[stackptr1++].i = K; /* Boltzman constant */
+      else if(!strcmp(n, "e()")) stack1[stackptr1++].i = E; 
+      else if(!strcmp(n, "q()")) stack1[stackptr1++].i = Q; /* electron charge */
+      else if(!strcmp(n, "del()")) {
+        int d, t = 0, p = 0;
+        /* set 'first' to beginning of dataset containing 'first' */
+        for(d = 0; d < xctx->raw->datasets; d++) {
+          t += xctx->raw->npoints[d];
+          if(t > first) break;
+          p = t;
+        }
+        first = p;
+        stack1[stackptr1++].i = DEL;
+      }
+      else if(!strcmp(n, "db20()")) stack1[stackptr1++].i = DB20;
+      else if(!strcmp(n, "deriv()")) {
+        stack1[stackptr1++].i = DERIV;
+        if(first > 0) first--;
+        if(first > 0) first--;
+      }
+      else if(!strcmp(n, "deriv0()")) {
+        stack1[stackptr1++].i = DERIV0; /* derivative calculation to first sweep var */
+        if(first > 0) first--;
+        if(first > 0) first--;
+      }
+      else if(!strcmp(n, "deriv2()")) { /* 3 point derivative calculation */
+        stack1[stackptr1++].i = DERIV2;
+        if(first > 0) first--;
+        if(first > 0) first--;
+      }
+      else if(!strcmp(n, "deriv20()")) { /* 3 point derivative calculation to first sweep var */
+        stack1[stackptr1++].i = DERIV20;
+        if(first > 0) first--;
+        if(first > 0) first--;
+      }
+      else if(!strcmp(n, "prev()")) {
+        stack1[stackptr1++].i = PREV;
+        if(first > 0) first--;
+      }
+      else if(!strcmp(n, "exch()")) stack1[stackptr1++].i = EXCH;
+      else if(!strcmp(n, "dup()")) stack1[stackptr1++].i = DUP;
+      else if(!strcmp(n, "idx()")) stack1[stackptr1++].i = IDX;
     }
-    else if(!strcmp(n, "db20()")) stack1[stackptr1++].i = DB20;
-    else if(!strcmp(n, "deriv()")) {
-      stack1[stackptr1++].i = DERIV;
-      if(first > 0) first--;
-      if(first > 0) first--;
-    }
-    else if(!strcmp(n, "deriv0()")) {
-      stack1[stackptr1++].i = DERIV0; /* derivative calculation to first sweep var */
-      if(first > 0) first--;
-      if(first > 0) first--;
-    }
-    else if(!strcmp(n, "deriv2()")) { /* 3 point derivative calculation */
-      stack1[stackptr1++].i = DERIV2;
-      if(first > 0) first--;
-      if(first > 0) first--;
-    }
-    else if(!strcmp(n, "deriv20()")) { /* 3 point derivative calculation to first sweep var */
-      stack1[stackptr1++].i = DERIV20;
-      if(first > 0) first--;
-      if(first > 0) first--;
-    }
-    else if(!strcmp(n, "prev()")) {
-      stack1[stackptr1++].i = PREV;
-      if(first > 0) first--;
-    }
-    else if(!strcmp(n, "exch()")) stack1[stackptr1++].i = EXCH;
-    else if(!strcmp(n, "dup()")) stack1[stackptr1++].i = DUP;
-    else if(!strcmp(n, "idx()")) stack1[stackptr1++].i = IDX;
-    else if( (strtod(n, &endptr), endptr) > n) { /* NUMBER */
-      stack1[stackptr1].i = NUMBER;
-      stack1[stackptr1++].d = atof_spice(n);
-    }
+
     else { /* SPICE_NODE */
       idx = get_raw_index(n, NULL);
       if(idx == -1) {
@@ -2375,7 +2383,6 @@ int plot_raw_custom_data(int sweep_idx, int first, int last, const char *expr, c
       }
       if(stackptr2 > 2) { /* 3 argument operators */
         if(stack1[i].i == COND) { /*  X cond Y ? --> X if conf == 1 else Y */
-          info("%g %g %g\n",  stack2[stackptr2 - 3],  stack2[stackptr2 - 2],  stack2[stackptr2 - 1]);
           stack2[stackptr2 - 3] = stack2[stackptr2 - 2] ? stack2[stackptr2 - 3] : stack2[stackptr2 - 1];
           stackptr2 -= 2;
         }
