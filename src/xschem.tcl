@@ -2545,6 +2545,7 @@ proc xschem_getdata {sock} {
   }
   if {$debug_var<=-1} {puts "tcp<-- $xschem_server_getdata(line,$sock)"}
   # xschem command must be executed at global scope...
+  fileevent $sock readable {} ;# avoid nested calls if command below calls event loop (dialog box)
   redef_puts
   set ret [catch [list uplevel #0 $xschem_server_getdata(line,$sock)] res]
   rename puts {}

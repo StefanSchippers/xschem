@@ -3452,11 +3452,19 @@ int xschem(ClientData clientdata, Tcl_Interp *interp, int argc, const char * arg
            dbg(1, ("f=%s\n", f));
            if(confirm && check_loaded(xctx, rel_sym_path(f))) {
              char msg[PATH_MAX + 100];
+
+             #if 1
+             my_snprintf(msg, S(msg), "alert_ {Warning: %s is already open.\nProceed?} {} 0 1", f);
+             tcleval(msg);
+             if(strcmp(tclresult(), "1")) continue;
+             #else 
              my_snprintf(msg, S(msg),
                 "tk_messageBox -type okcancel -icon warning -parent [xschem get topwindow] "
                 "-message {Warning: %s already open.}", f);
              tcleval(msg);
              if(strcmp(tclresult(), "ok")) continue;
+             #endif
+             
            }
            new_schematic("create", "noconfirm", f, 1);
            tclvareval("update_recent_file {", f, "}", NULL);
