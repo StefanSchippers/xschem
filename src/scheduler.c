@@ -3431,10 +3431,14 @@ int xschem(ClientData clientdata, Tcl_Interp *interp, int argc, const char * arg
       if(!xctx) {Tcl_SetResult(interp, not_avail, TCL_STATIC); return TCL_ERROR;}
       if(argc > 2) {
         int i;
+        int confirm = 1;
         for(i = 2; i < argc; i++) {
 
           if(!strcmp(argv[i], "-lastclosed")) {
             my_strncpy(f, tcleval("get_lastclosed"), S(f));
+          } else if(!strcmp(argv[i], "-noconfirm")) {
+            confirm = 0;
+            continue;
           } else if(!strcmp(argv[i], "-lastopened")) {
             my_strncpy(f, tcleval("get_lastopened"), S(f));
           } else if(!is_from_web(argv[i])) {
@@ -3446,7 +3450,7 @@ int xschem(ClientData clientdata, Tcl_Interp *interp, int argc, const char * arg
           }
           if(f[0]) {
            dbg(1, ("f=%s\n", f));
-           if(check_loaded(xctx, rel_sym_path(f))) {
+           if(confirm && check_loaded(xctx, rel_sym_path(f))) {
              char msg[PATH_MAX + 100];
              my_snprintf(msg, S(msg),
                 "tk_messageBox -type okcancel -icon warning -parent [xschem get topwindow] "
