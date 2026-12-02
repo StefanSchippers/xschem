@@ -2249,7 +2249,7 @@ int plot_raw_custom_data(int sweep_idx, int first, int last, const char *expr, c
   ntok_ptr = ntok_copy;
   dbg(1, ("plot_raw_custom_data(): expr=%s, first=%d, last=%d\n", expr, first, last));
   while( (n = my_strtok_r(ntok_ptr, " \t\n", "", 0, &ntok_save)) ) {
-    char *func = strstr(n, "()");
+    const char *func = strstr(n, "()");
     if(func && func[2] != '\0') func = NULL; /* n is a function, like "log()" */
     if(stackptr1 >= STACKMAX -2) {
       info("stack overflow in graph expression parsing. Interrupted\n");
