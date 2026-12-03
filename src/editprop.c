@@ -150,7 +150,7 @@ double get_attr_val(const char *str)
 {
   double s = 0.0;
   char *endptr;
-  char lower_str[10];
+  char lower_str[12];
   int str_len;
   
   str_len = my_strncpy(lower_str, str, S(lower_str));
@@ -180,7 +180,7 @@ int strboolcmp(const char *str, int boolean)
 {
   int retval, s = 0;
   int strval = -1;
-  char lower_str[10];
+  char lower_str[12];
   int str_len;
   
   str_len = my_strncpy(lower_str, str, S(lower_str));
