@@ -45,6 +45,15 @@ static int check_breaks(double x1, double y1, double x2, double y2, double x, do
   return 0;
 }
 
+/*
+ * Update connection cues for wire endpoints in the visible schematic area.
+ *
+ * layer: Drawing layer on which connection cues are rendered.
+ * draw_cues: Nonzero to draw the computed connection cues; zero to update only.
+ * dr_win: Drawing window to use while rendering the cues.
+ *
+ * Return value: None.
+ */
 void update_conn_cues(int layer, int draw_cues, int dr_win)
 {
   int k, i, l, sqx, sqy, save_draw;
@@ -151,6 +160,13 @@ double timer(int start)
   }
 }
 
+/*
+ * Trim and normalize all wires in the current schematic.
+ *
+ * Parameters: None.
+ * Return value: None; the current schematic's wire list and connection state
+ *               are updated in place.
+ */
 void trim_wires(void)
 {
   int k, sqx, sqy, doloops;

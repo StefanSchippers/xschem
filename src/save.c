@@ -2984,34 +2984,99 @@ void updatebbox(int count, xRect *boundbox, xRect *tmp)
 
 void save_ascii_string(const char *ptr, FILE *fd, int newline)
 {
-  int c;
-  size_t len, strbuf_pos = 0;
-  static char *strbuf = NULL; /* safe even with multiple schematics */
-  static size_t strbuf_size=0; /* safe even with multiple schematics */
+  char buf[8192];
+  size_t pos = 0;
+  size_t n;
 
-  if(ptr == NULL) {
-    if( fd == NULL) { /* used to clear static data */
-       my_free(_ALLOC_ID_, &strbuf);
-       strbuf_size = 0;
-       return;
-    }
-    if(newline) fputs("{}\n", fd);
-    else fputs("{}", fd);
+  if(ptr == NULL || *ptr == '\0') {
+    if(ptr == NULL && fd == NULL) return; /* nothing allocated; kept for xwin_exit() cleanup hook */
+    fwrite(newline ? "{}\n" : "{}", 1, (size_t)(newline ? 3 : 2), fd);
     return;
   }
-  len = strlen(ptr) + CADCHUNKALLOC;
-  if(strbuf_size < len ) my_realloc(_ALLOC_ID_, &strbuf, (strbuf_size = len));
 
-  strbuf[strbuf_pos++] = '{';
-  while( (c = *ptr++) ) {
-    if(strbuf_pos > strbuf_size - 6) my_realloc(_ALLOC_ID_, &strbuf, (strbuf_size += CADCHUNKALLOC));
-    if( c=='\\' || c=='{' || c=='}') strbuf[strbuf_pos++] = '\\';
-    strbuf[strbuf_pos++] = (char)c;
+  /* Fast path: scan for first char needing escape using strcspn */
+  n = strcspn(ptr, "\\{}");
+  if(ptr[n] == '\0') {
+    if(n <= sizeof(buf) - 3) {
+      buf[0] = '{';
+      memcpy(buf + 1, ptr, n);
+      buf[n + 1] = '}';
+      if(newline) {
+        buf[n + 2] = '\n';
+        fwrite(buf, 1, n + 3, fd);
+      } else {
+        fwrite(buf, 1, n + 2, fd);
+      }
+    } else {
+      fputc('{', fd);
+      fwrite(ptr, 1, n, fd);
+      fwrite(newline ? "}\n" : "}", 1, (size_t)(newline ? 2 : 1), fd);
+    }
+    return;
   }
-  strbuf[strbuf_pos++] = '}';
-  if(newline) strbuf[strbuf_pos++] = '\n';
-  strbuf[strbuf_pos] = '\0';
-  fwrite(strbuf, 1, strbuf_pos, fd);
+
+  buf[pos++] = '{';
+  for(;;) {
+    const char *chunk = ptr;
+    size_t chunk_len = n;
+    ptr += n;
+    while(n > 0) {
+      size_t avail = sizeof(buf) - pos;
+      size_t copy = n < avail ? n : avail;
+      memcpy(buf + pos, chunk, copy);
+      pos += copy;
+      chunk += copy;
+      n -= copy;
+      if(pos == sizeof(buf)) {
+        fwrite(buf, 1, pos, fd);
+        pos = 0;
+      }
+    }
+    if(*ptr == '\0') break;
+    if(pos >= sizeof(buf) - 2) {
+      fwrite(buf, 1, pos, fd);
+      pos = 0;
+    }
+    buf[pos++] = '\\';
+    buf[pos++] = *ptr++;
+
+    if(chunk_len >= 16) {
+      n = strcspn(ptr, "\\{}");
+    } else {
+      /* Escapes are dense: avoid repeated strcspn call overhead until a clean run */
+      size_t clean_run = 0;
+      n = 0;
+      for(;;) {
+        int c = (unsigned char)*ptr;
+        if(c == '\0') break;
+        if(pos >= sizeof(buf) - 2) {
+          fwrite(buf, 1, pos, fd);
+          pos = 0;
+        }
+        if(c == '\\' || c == '{' || c == '}') {
+          buf[pos++] = '\\';
+          buf[pos++] = (char)c;
+          ptr++;
+          clean_run = 0;
+          continue;
+        }
+        buf[pos++] = (char)c;
+        ptr++;
+        if(++clean_run >= 16) {
+          n = strcspn(ptr, "\\{}");
+          break;
+        }
+      }
+      if(*ptr == '\0') break;
+    }
+  }
+  if(pos >= sizeof(buf) - 2) {
+    fwrite(buf, 1, pos, fd);
+    pos = 0;
+  }
+  buf[pos++] = '}';
+  if(newline) buf[pos++] = '\n';
+  fwrite(buf, 1, pos, fd);
 }
 
 static void save_embedded_symbol(xSymbol *s, FILE *fd)
