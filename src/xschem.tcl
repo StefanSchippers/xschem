@@ -7584,8 +7584,11 @@ proc edit_prop {txtlabel} {
   frame .dialog.f4
   label .dialog.f4.l1  -text $txtlabel
   label .dialog.f4.path  -text "Path:"
-  entry .dialog.f4.symprop  -textvariable editprop_sympath -width 0 -state readonly
+  # width>0 sets a usable minimum; -fill x -expand (below) grows with the dialog
+  # so long absolute paths remain readable (scroll with End / mouse drag if needed).
+  entry .dialog.f4.symprop  -textvariable editprop_sympath -width 40 -state readonly
   entry_replace_selection .dialog.f4.symprop
+  balloon .dialog.f4.symprop $editprop_sympath
   eval text .dialog.symprop -undo 1 -yscrollcommand \".dialog.yscroll set\" -setgrid 1 \
                   -xscrollcommand \".dialog.xscroll set\" -wrap none $text_tabs_setting
     .dialog.symprop delete 1.0 end
@@ -7680,10 +7683,10 @@ proc edit_prop {txtlabel} {
   pack .dialog.f1.b2 -side left
   pack .dialog.f1.b3 -side left
   pack .dialog.f1.b4 .dialog.f1.b5 -side left
-  pack .dialog.f4 -side top  -anchor nw
+  pack .dialog.f4 -side top -anchor nw -fill x
   #pack .dialog.f4.path .dialog.f4.symprop .dialog.f4.l1 -side left -fill x
   pack .dialog.f4.path -side left
-  pack .dialog.f4.symprop -side left
+  pack .dialog.f4.symprop -side left -fill x -expand yes
   pack .dialog.f1 .dialog.f2 -side top -fill x
   pack .dialog.f2.r1 -side left
   pack .dialog.f2.r2 -side left
