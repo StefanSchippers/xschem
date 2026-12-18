@@ -141,6 +141,9 @@ Node_hashentry *bus_node_hash_lookup(const char *token, const char *dir, int wha
  {
    my_strdup(_ALLOC_ID_, &string, token);
  }
+ else if(strstr(token, "[basename]") == token) {
+   return node_hash_lookup(token, dir, what, port, sig_type, verilog_type, value, class, token);
+ }
  else
  {
    dbg(3, ("bus_node_hash_lookup(): expanding node: %s\n", token));
