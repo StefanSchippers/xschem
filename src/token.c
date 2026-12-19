@@ -4096,8 +4096,8 @@ static void print_verilog_primitive(FILE *fd, int inst) /* netlist switch level 
 */
 void print_verilog_element(FILE *fd, int inst)
 {
- int i=0, multip, tmp;
- const char *str_ptr;
+ int i=0,  inst_mult, multip, tmp;
+ char *str_ptr = NULL;
  const char *lab;
  char *name=NULL, *symname = NULL;
  char  *generic_type=NULL;
@@ -4242,10 +4242,13 @@ void print_verilog_element(FILE *fd, int inst)
 
  translate3(name, inst, 1, xctx->currsch > 0 ? xctx->hier_attr[xctx->currsch - 1].prop_ptr : NULL,
            NULL, NULL, NULL, &tr_name);
- if( (lab = expandlabel(eval_expr(tr_name), &tmp)) != NULL)
+ if( (lab = expandlabel(eval_expr(tr_name), &inst_mult)) != NULL) {
    fprintf(fd, "---- instance %s (\n", lab );
- else  /*  name in some strange format, probably an error */
+ }  
+ else { /*  name in some strange format, probably an error */
    fprintf(fd, "---- instance %s (\n", tr_name );
+   inst_mult = 1;
+ }
 
  my_free(_ALLOC_ID_, &tr_name);
   dbg(2, ("print_verilog_element(): printing port maps \n"));
@@ -4264,17 +4267,25 @@ void print_verilog_element(FILE *fd, int inst)
      my_strdup2(_ALLOC_ID_, &pin_name, eval_expr(pin_name));
      my_free(_ALLOC_ID_, &res);
      if(!int_hash_lookup(&table, pin_name, 1, XINSERT_NOREPLACE)) {
-       if( (str_ptr =  net_name(inst,i, &multip, 0, 1)) )
+       if( my_strdup2(_ALLOC_ID_, &str_ptr, net_name(inst,i, &multip, 0, 1)) )
        {
+        int net_multip; 
+        expandlabel(str_ptr, &net_multip);
+        
         if(strchr(pin_name, ',') && !strchr(pin_name , '[')) {
           int num = count_items(pin_name, ",", "");
-          int k;
+          int k, j;
           for(k = 0; k < num; k++) {
             char *p = NULL;
-            char *n;
             my_strdup2(_ALLOC_ID_, &p, find_nth(pin_name, ",", "", 0, k+1));
-            n = find_nth(str_ptr, ",", "", 0, k+1);
-            fprintf(fd, "  ?1 %s %s ", p, n);
+            if(tmp) fprintf(fd,"\n");
+            fprintf(fd, "  ?1 %s ", p);
+            for(j = 0; j < inst_mult; j++) {
+              if(j) fprintf(fd, ",");
+              fprintf(fd, "%s", find_nth(str_ptr, ",", "", 0, 1 + (k + j * num) % net_multip));
+              dbg(1, ("k=%d, j=%d, net_multip=%d, str_ptr=%s\n", k, j, net_multip, str_ptr));
+            }
+            fprintf(fd, " ");
             my_free(_ALLOC_ID_, &p);
             tmp = 1;
           }
@@ -4283,6 +4294,7 @@ void print_verilog_element(FILE *fd, int inst)
           fprintf(fd, "  ?%d %s %s ", multip, pin_name, str_ptr);
           tmp=1;
         }
+        my_free(_ALLOC_ID_, &str_ptr);
        }
      }
    }
