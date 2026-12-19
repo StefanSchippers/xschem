@@ -10349,8 +10349,12 @@ proc show_bindkeys {} {
         # set dim_bg 0.0
         # xschem build_colors
 
+        set cheatsheet [abs_sym_path bindkeys_cheatsheet.sym]
+        if { ![file exists $cheatsheet]} {
+          set cheatsheet [abs_sym_path devices/bindkeys_cheatsheet.sym]
+        }
         xschem preview_window create .bk
-        xschem preview_window draw .bk [abs_sym_path bindkeys_cheatsheet.sym]
+        xschem preview_window draw .bk $cheatsheet
 
         # set dark_colorscheme $save
         # xschem build_colors
