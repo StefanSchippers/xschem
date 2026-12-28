@@ -4081,12 +4081,12 @@ int Tcl_AppInit(Tcl_Interp *inter)
      if(!has_x) {
        info("xschem: can not do a png export if no X11 present / Xserver running (check if DISPLAY set).\n");
      } else {
-       tcleval("tkwait visibility .drw");
+       tcleval("if {![winfo ismapped .drw]} {tkwait visibility .drw}");
        print_image();
      }
    }
    else {
-     tcleval("tkwait visibility .drw");
+     /* tcleval("if {![winfo ismapped .drw]} {tkwait visibility .drw}"); */
      svg_draw();
    }
  }
