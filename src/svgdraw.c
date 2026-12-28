@@ -997,11 +997,6 @@ void svg_draw(void)
     }
     else return;
   }
-  if(!has_x) {
-    int flags = 1;
-    if(tclgetboolvar("zoom_full_center")) flags |= 2;
-    zoom_full(0, 0, flags, 0.97);
-  }
   svg_restore_lw();
   svg_colors=my_calloc(_ALLOC_ID_, cadlayers, sizeof(Svg_color));
   if(svg_colors==NULL){

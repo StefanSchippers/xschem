@@ -4087,6 +4087,11 @@ int Tcl_AppInit(Tcl_Interp *inter)
    }
    else {
      /* tcleval("if {![winfo ismapped .drw]} {tkwait visibility .drw}"); */
+     if(!has_x) {
+       int flags = 1;
+       if(tclgetboolvar("zoom_full_center")) flags |= 2;
+       zoom_full(0, 0, flags, 0.97);
+     }
      svg_draw();
    }
  }
