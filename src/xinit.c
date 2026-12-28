@@ -4011,7 +4011,7 @@ int Tcl_AppInit(Tcl_Interp *inter)
    /* if cli_opt_do_netlist=1 call load_schematic with 'reset_undo=0' avoiding call
       to tcl is_xschem_file that could change xctx->netlist_type to symbol */
    file_loaded = load_schematic(1, fname, cli_opt_do_netlist ? 0x19 : 1, 1);
-   if(cli_opt_do_netlist) if(!file_loaded) tcleval("exit 1");
+   if(!has_x || cli_opt_do_print || cli_opt_do_netlist) if(!file_loaded) tcleval("exit 1");
    if(cli_opt_do_netlist) set_modify(-1); /* set tab/window title */
    tclvareval("update_recent_file {", fname, "}", NULL);
  } else /* if(!cli_opt_filename[0]) */
